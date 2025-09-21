@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+  <title>Website Earnings Calculator</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #3b82f6;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --success: #22c55e;
+    }
+    body {
+      font-family: "Inter", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 16px;
+    }
+    .container { max-width: 480px; margin: auto; }
+    h1 { font-size: 1.5rem; font-weight: 700; text-align: center; margin-bottom: 1rem; color: var(--accent); }
+    .card {
+      background: var(--card); padding: 16px; border-radius: 1rem; margin-bottom: 1rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 12px; margin-bottom: 4px; }
+    input {
+      width: 100%; padding: 12px; border-radius: 0.75rem; border: none; outline: none;
+      font-size: 1rem; background: #0f172a; color: var(--text);
+    }
+    input:focus { border: 2px solid var(--accent); }
+    .result { text-align: center; font-size: 2rem; font-weight: 700; color: var(--success); margin-top: 1rem; }
+    .footer { text-align: center; font-size: 0.75rem; color: var(--muted); margin-top: 1.5rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📊 Website Earnings Calculator</h1>
+
+    <div class="card">
+      <label>Monthly Traffic (visitors)</label>
+      <input type="number" id="traffic" placeholder="e.g. 10000">
+      <label>CPM ($)</label>
+      <input type="number" id="cpm" value="2.5" step="0.1">
+      <label>Ad Fill Rate (%)</label>
+      <input type="number" id="fillRate" value="85">
+      <label>CTR (%)</label>
+      <input type="number" id="ctr" value="1.2" step="0.1">
+      <label>CPC ($)</label>
+      <input type="number" id="cpc" value="0.3" step="0.01">
+      <label>Conversion Rate (%)</label>
+      <input type="number" id="convRate" value="2" step="0.1">
+      <label>Average Order Value ($)</label>
+      <input type="number" id="aov" value="50">
+      <label>Profit Margin (%)</label>
+      <input type="number" id="margin" value="30">
+      <label>Sponsorship ($)</label>
+      <input type="number" id="sponsorship" value="200">
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0;text-align:center;">Estimated Monthly Earnings</h2>
+      <div class="result" id="earnings">$0.00</div>
+    </div>
+
+    <div class="footer">
+      Works 100% offline • Installable as an app
+    </div>
+  </div>
+
+  <script>
+    function calculate() {
+      const traffic = parseFloat(document.getElementById("traffic").value) || 0;
+      const cpm = parseFloat(document.getElementById("cpm").value) || 0;
+      const fillRate = parseFloat(document.getElementById("fillRate").value) || 0;
+      const ctr = parseFloat(document.getElementById("ctr").value) || 0;
+      const cpc = parseFloat(document.getElementById("cpc").value) || 0;
+      const convRate = parseFloat(document.getElementById("convRate").value) || 0;
+      const aov = parseFloat(document.getElementById("aov").value) || 0;
+      const margin = parseFloat(document.getElementById("margin").value) || 0;
+      const sponsorship = parseFloat(document.getElementById("sponsorship").value) || 0;
+
+      const impressions = (traffic * fillRate) / 100;
+      const displayEarnings = (impressions / 1000) * cpm;
+
+      const clicks = (impressions * ctr) / 100;
+      const adEarnings = clicks * cpc;
+
+      const conversions = (traffic * convRate) / 100;
+      const salesRevenue = conversions * aov;
+      const salesProfit = (salesRevenue * margin) / 100;
+
+      const total = displayEarnings + adEarnings + salesProfit + sponsorship;
+      document.getElementById("earnings").textContent = "$" + total.toFixed(2);
+    }
+    document.querySelectorAll("input").forEach(input => input.addEventListener("input", calculate));
+
+    // PWA service worker registration
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("service-worker.js");
+    }
+  </script>
+</body>
+</html>
